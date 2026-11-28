@@ -1,0 +1,57 @@
+\section{The Master Altitude Crosswalk Matrix (\texttt{A0} $\leftrightarrow$ \texttt{A7} $\leftrightarrow$ \texttt{Geometrist})}
+\label{app:crosswalk}
+
+In accordance with the \emph{Serenity--Spectral--Pedagogy Charter} (\texttt{CHARTER\_v1\_0.md}) and the \emph{Europa Kid Accessibility Manifold} specification, runtime execution is strictly stratified across epistemic altitudes. Altitude \texttt{A0--A1} surfaces remain non-activating, reversible, and emotionally regulated; Altitude \texttt{A7} surfaces expose deterministic integer mechanics; and the \texttt{Geometrist} tier establishes the asymptotic correspondence with continuous differential geometry and spectral weight programming.
+
+\begin{table*}[htbp]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.45}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{p{2.2cm} p{3.4cm} p{3.8cm} p{4.2cm}}
+\toprule
+\textbf{Soft Calculus Primitive} & \textbf{Altitude \texttt{A0--A1} (Embodied Play \& Sensory Sanctuary)} & \textbf{Altitude \texttt{A7} (Deterministic $Q16.16$ Engine Primitive)} & \textbf{\texttt{Geometrist} Tier (Asymptotic Mathematical Form)} \\
+\midrule
+\textbf{Comfort Anchor \& Sensory Floor} \newline \emph{(Pre-Mathematical Regulation)} &
+\textbf{Pip Comfort Presence:} Zero timers, zero ``game over'' states, and low-pass filtered WebAudio soundscape ($\leq 780\text{ Hz}$) with 1:1 spoken-text parity. &
+\texttt{BiquadFilterNode} ($\text{cutoff} \leq 780\text{ Hz}$) coupled to synchronous SHA-256 content-hashed audio/text cues; non-punitive state transitions. &
+Trauma-informed attractor basin $\mathcal{B}_{\text{safe}} \subset \mathcal{M}$ maintaining bounded sensory arousal ($\Delta \text{Altitude} = 0$) prior to cognitive transport. \\
+\midrule
+\textbf{Soft Derivative} \newline \emph{(``How does this slope feel right here?'')} &
+\textbf{Lantern Relief \& Manifold Goat:} Swinging Evelyn's oil lantern over bricks or walking a goat across hills; steeper slopes glow warmer amber and raise flute pitch. &
+Central finite-difference gradient $\nabla_h H = (n_x, n_y)$ in \texttt{LanternNormalLitSurface} dot-multiplied with $\vec{L}_{\text{lantern}}$ into CLUT8 Bank 1 ($64\dots 127$). &
+Exterior derivative $d\tilde{H} \in \Omega^1(\mathcal{M})$ on a 1-simplex, converging quadratically at rate $O(h^2)$ to the Riemannian gradient $\nabla \tilde{H}$ as $h \to 0$. \\
+\midrule
+\textbf{Step-Size Honesty} \newline \emph{(Epistemic Transparency)} &
+\textbf{Grain Zoom Slider:} Player drags a tactile lens to widen or narrow cobblestone steps, directly seeing how blocky steps approximate a smooth hill. &
+Interactive spatial step parameter $h \in \{1, 2, 4, 8, 16\}\text{ px}$ modulating finite-difference stride and quantization quantum $\epsilon_Q = 2^{-16}$. &
+Explicit truncation error bound $\|\nabla_h H - \nabla \tilde{H}\|_\infty \leq \frac{h^2}{6}\|D^3 \tilde{H}\|_\infty$, eliminating hidden floating-point interpolation. \\
+\midrule
+\textbf{Soft Integral} \newline \emph{(``Gathering everything gently'')} &
+\textbf{Tide Basin \& Village Gossip:} Raindrops fill a harbor gauge measure-by-measure, or a kind trade at one stall gently warms neighboring stalls. &
+Symplectic tick summation $\sum v_n \otimes_{16} \Delta t_{Q16}$ (\texttt{DeterministicWorldClock}) and $k$-hop sheaf diffusion $s^{(m+1)} = s^{(m)} + \delta^0(\Delta s)$ (\texttt{TownshipSpatialSheaf}). &
+Riemann--Stieltjes path integral $\int_a^b v(t)\,dt$ and discrete cellular sheaf coboundary operator $\delta^0: C^0(G; \mathcal{F}) \to C^1(G; \mathcal{F})$. \\
+\midrule
+\textbf{Soft Limit} \newline \emph{(``What happens as we get closer?'')} &
+\textbf{Wind-Settling Scarf:} Tugging Evelyn's crimson scarf and watching it sway in gentle arcs until resting smoothly at her collar without snapping. &
+Damped fixed-point Verlet integration ($\gamma_{Q16} = 60{,}293 / 65{,}536$) with $M=3$ Gauss--Seidel distance projections $\Pi_\ell$ (\texttt{VerletScarf}). &
+Banach contraction mapping $T: \mathcal{X} \to \mathcal{X}$ converging geometrically to a unique static catenary fixed point $p^* = T(p^*)$ within tolerance $\epsilon_Q$. \\
+\midrule
+\textbf{Holonomy \& Curvature} \newline \emph{(``Meadows remembering paths'')} &
+\textbf{Europa Flyby Loops:} Exploring an ice cave loop and returning to base to find the magnetometer mascot's needle rotated by the journey. &
+Ordered product of $Q16.16$ edge rotation matrices $\operatorname{Hol}(\gamma) = \prod_{j=1}^L \mathcal{H}_{e_j}$ around closed graph cycles $\gamma \subset G$. &
+Parallel transport holonomy $\mathbf{z}_{\text{return}} = \mathbf{z}_0 + \oint_\gamma \mathcal{H}(\mathbf{z})\,d\gamma$ measuring enclosed Gaussian curvature $\kappa(\gamma) \neq 0$. \\
+\midrule
+\textbf{Epistemic Guard \& Tutor Alignment} \newline \emph{(Non-Hallucinatory Dialogue)} &
+\textbf{Curious Companion Dialogue:} Local town archivists only discuss clues and math ideas the player has actually touched and explored. &
+16-bit clue bitmask $M_{\text{clue}}$ gating \texttt{[REFUSE:UNESTABLISHED]} (\texttt{ClueQuarantineGate}) + \texttt{ospop dwm} rank-1 anti-sycophancy projection ($W' = W - \alpha \hat{d}\hat{d}^\top W$). &
+Monotonic Galois connection between empirical evidence lattice $\mathcal{B}_{16}$ and verifiable subspace-steered language model outputs ($\text{replay\_ok} = \texttt{true}$). \\
+\bottomrule
+\end{tabular}
+\caption{Stratified Altitude Crosswalk uniting trauma-informed sensory design (\texttt{A0--A1}), deterministic integer runtime execution (\texttt{A7}), and continuous differential geometry (\texttt{Geometrist}).}
+\label{tab:altitude-crosswalk}
+\end{table*}
+
+\begin{remark}[Architectural Compliance & Non-Activation Guarantee]
+Table~\ref{tab:altitude-crosswalk} enforces a strict one-way pedagogical dependency: learners enter exclusively through Altitude \texttt{A0--A1} tactile surfaces governed by \texttt{CHARTER\_v1\_0.md}, where no solver execution, guardrail invocation, or coordinate telemetry is required. Transitioning to Altitude \texttt{A7} or the \texttt{Geometrist} tier is strictly opt-in via explicit commit-seam inspection (\texttt{Experience Parallel} / \texttt{ClueQuarantineGate}), guaranteeing that mathematical rigor deepens curiosity without ever compromising cognitive safety.
+\end{remark}

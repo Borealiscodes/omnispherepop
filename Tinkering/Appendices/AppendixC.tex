@@ -1,0 +1,64 @@
+\section{Epistemic Quarantine \& \texttt{omnispherepop} Verification}
+\label{app:epistemic-verification}
+
+To ensure that an offline edge language model (e.g., quantized \texttt{Qwen2.5-0.5B}) acts as a faithful pedagogical companion without hallucinating unverified mathematics, spoiling undiscovered plot states, or introducing sycophantic drift, the runtime couples symbolic bitmask lattices with verifiable weight-programming primitives from \texttt{omnispherepop}.
+
+\subsection{The 16-Bit Clue Bitmask Lattice \& \texttt{UNESTABLISHED} Quarantine}
+
+\begin{definition}[Boolean Evidence Lattice]
+Let $\mathcal{B}_{16} = (\{0, 1\}^{16}, \lor, \land, \neg, 0, \text{0xFFFF})$ denote the finite Boolean lattice of 16-bit unsigned integer clue bitmasks $M_{\text{clue}} \in \{0, \dots, 65{,}535\}$. Each elementary discovery $c_i$ (e.g., completing a physical slope-grain experiment or unlocking \texttt{CLUE\_LIGHTHOUSE\_LOG}) corresponds to an atomic basis bit $b_i = 2^i$ ($0 \leq i \leq 15$). State progression is strictly monotonic under bitwise union:
+\begin{equation}
+M_{\text{clue}}^{(t+1)} = M_{\text{clue}}^{(t)} \lor b_i.
+\end{equation}
+\end{definition}
+
+\begin{definition}[Spherepop Commit-Seam Quarantine Operator]
+Let $\mathcal{K} = \{(p_j, r_j)\}_{j=1}^{N}$ be the world lore and mathematical proposition store, where $p_j$ is a proposition string and $r_j \in \mathcal{B}_{16}$ is its required empirical prerequisite mask. Before constructing the context window for an edge LLM, the quarantine operator $\mathcal{Q}_{M_{\text{clue}}}: \mathcal{K} \to \mathcal{K}_{\text{gated}}$ enforces:
+\begin{equation}
+\mathcal{Q}_{M_{\text{clue}}}(p_j, r_j) =
+\begin{cases}
+(\text{status}: \texttt{ESTABLISHED},\; \text{fact}: p_j) & \text{if } (M_{\text{clue}} \land r_j) = r_j, \\
+(\text{status}: \texttt{UNESTABLISHED},\; \text{fact}: \texttt{[REFUSE:UNESTABLISHED]}) & \text{otherwise.}
+\end{cases}
+\end{equation}
+By stripping unverified facts prior to tokenization, the model is mathematically prevented from interpolating concepts the learner has not yet tactilely grounded.
+\end{definition}
+
+\subsection{Pre-Softmax $SO(k)$ Steering \& Rank-One Directional Surgery (DWMIP)}
+
+\begin{definition}[Geodesic $SO(k)$ Logit Register Rotation]
+Given pre-softmax logits $z \in \mathbb{R}^V$ and centered log-ratios $\tilde{z} = z - \bar{z}\mathbf{1}$, a pedagogical persona shift (e.g., from \emph{Pip Comfort Anchor} to \emph{Socratic Geometrist}) is parameterized by an orthogonal rotation $R(\theta) = \exp(\theta \Omega) \in SO(k)$ ($\Omega^\top = -\Omega$) acting on a $k$-dimensional semantic subspace without allocating additional model weights on disk:
+\begin{equation}
+z_{\text{steered}} = \bar{z}\mathbf{1} + R(\theta)\tilde{z}.
+\end{equation}
+\end{definition}
+
+\begin{definition}[Evidence-First Directional Weight Modification (\texttt{ospop dwm})]
+To suppress sycophantic flattery or unsafe pedagogical shortcuts at the weight level, let $W \in \mathbb{R}^{d_{\text{out}} \times d_{\text{in}}}$ denote a linear projection matrix and $\hat{d} \in \mathbb{R}^{d_{\text{out}}}$ ($\|\hat{d}\|_2 = 1$) denote an empirically bound refusal or sycophancy direction (\texttt{dwmip.bound-direction.v0}). Under the \texttt{omnispherepop} / Ablagent DWMIP contract, the modified weight matrix $W'$ is computed in $\mathbb{R}_{64}$ (FP64) accumulation via exact rank-one projection:
+\begin{equation}
+W' = W - \alpha \, \hat{d}\!\left(\hat{d}^\top W\right), \qquad \alpha \in.
+\end{equation}
+The intervention is accepted only if independent replay satisfies $\text{replay\_ok} = \texttt{true}$, the relative Frobenius drift $\|W' - W\|_F / \|W\|_F \leq \tau_{\text{bound}}$, and external behavioral redline evidence passes the fail-closed policy gate (\texttt{--strict-gate}).
+\end{definition}
+
+\subsection{Portable 1.58-Bit Ternary Delta Patches \& Replay Sovereignty}
+
+\begin{definition}[Ternary Quantization \& Base-5 Trit Packing]
+For a fine-tuning or RLVR/MARL weight delta $\Delta W = W_{\text{tuned}} - W_{\text{base}}$ partitioned into groups $g \in \mathbb{R}^{128}$ (optionally pre-rotated by an exact self-inverse Walsh--Hadamard transform $H_{128}$ to disperse outlier channels), each weight is mapped to a ternary trit $t_i \in \{-1, 0, +1\}$ with group scale $\gamma_g > 0$:
+\begin{equation}
+t_i = \operatorname{clip}\!\left( \operatorname{round}\!\left(\frac{(\Delta W_g)_i}{\gamma_g}\right), -1, +1 \right).
+\end{equation}
+Five trits $(t_0, \dots, t_4) \in \{-1, 0, +1\}^5$ are bijectively packed into a single unsigned byte $B \in \{0, \dots, 242\} \subset \mathbb{Z}_8$ ($3^5 = 243 \leq 256$), achieving $1.6\text{ bits/weight}$ ($95.0\%$ compression vs.\ FP32):
+\begin{equation}
+B = \sum_{m=0}^{4} (t_m + 1) \cdot 3^m.
+\end{equation}
+When two skill patches $\Delta W_{\text{math}}$ and $\Delta W_{\text{pedagogy}}$ exhibit near-zero inner product ($\langle \Delta W_{\text{math}}, \Delta W_{\text{pedagogy}} \rangle \approx 0$), they compose additively in \texttt{.ospop.safetensors} format without catastrophic interference.
+\end{definition}
+
+\begin{theorem}[Kilobyte-Scale Replay Determinism & Provenance]
+Let $\mathcal{U}_T = (u_0, u_1, \dots, u_{T-1}) \in (\mathcal{B}_{16})^T$ denote a sequence of 16-bit player input bitmasks recorded over $T$ frames at $60\text{ Hz}$ (\texttt{ReplayTape}), initialized from seed $\sigma_0 \in \mathbb{Z}_{32}$. Because the entire simulation kernel $\mathcal{T}$ operates strictly over $(\mathbb{Z}_{32}, \oplus_{16}, \ominus_{16}, \otimes_{16}, \oslash_{16})$ and $\mathcal{B}_{16}$:
+\begin{enumerate}
+    \item \textbf{Storage Bound:} A $60$-minute session ($T = 216{,}000$ frames) requires at most $432\text{ KB}$ raw and $< 32\text{ KB}$ run-length/deflate-compressed.
+    \item \textbf{Cryptographic Auditability:} Re-executing $\mathcal{T}$ from $(\sigma_0, \mathcal{U}_T)$ reproduces the terminal world state $S_T$ and SHA-256 manifest digest $H_{256}(\sigma_0 \,\|\, \mathcal{U}_T \,\|\, S_T)$ bit-for-bit across ARM64, x86\_64, and browser clients, enabling zero-server rollback synchronization and exact pedagogical diagnostics.
+\end{enumerate}
+\end{theorem}

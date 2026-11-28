@@ -1,0 +1,84 @@
+\section{Progressive Contrapuntal Orchestration \& Derived-Lyric Vocal Score (\texttt{v0.4})}
+\label{app:progressive-orchestration}
+
+While \texttt{v0.3} resolved low-level filter limit cycles and polyphonic voice stealing, manual single-button triggers still require the user to assemble musical form manually. To capture the dramatic arc of an intimate chamber performance—where instruments enter sequentially, weave overlapping counter-melodies, and culminate in lyrical vocal storytelling—the \texttt{v0.4} architecture introduces a \textbf{Deterministic Staged Chamber Sequencer} paired with an original \textbf{Derived-Lyric Phonetic-Prosodic Score}.
+
+\subsection{Staged Instrumental Entrance Architecture (Four-Act Form)}
+
+Rather than sounding all voices simultaneously at $t = 0$, the deterministic tick scheduler ($\Delta t = 1/f_s$, $f_s = 44{,}100\text{ Hz}$) unfolds a progressive four-stage chamber arrangement over a $24$-bar ($48\text{-second}$) cycle in D Aeolian / harmonic minor:
+
+\begin{enumerate}
+    \item \textbf{Stage I — Felt Piano Ostinato (Bars 1--4, $t \in [0, 8\text{ s})$):}
+    A solitary, syncopated felt-piano arpeggio figure ($D_3 \to A_3 \to C_4 \to D_4 \to F_4 \to E_4 \to C_4 \to A_3$) establishes modal gravity across the 6-voice polyphonic pool, letting overlapping thirds and ninths bloom inside the stereo wooden soundboard.
+
+    \item \textbf{Stage II — Cello Ground Bass \& Arco Entry (Bars 5--8, $t \in [8, 16\text{ s})$):}
+    The cello enters first with warm \emph{pizzicato} root fifths ($D_2 \to A_2 \to B\flat_2 \to G_2$) on downbeats before transitioning to sustained \emph{arco} bow strokes on bar $7$, anchoring the harmonic foundation without masking the piano's mid-range voice leading.
+
+    \item \textbf{Stage III — Imitative Viola Counter-Melody (Bars 9--12, $t \in [16, 24\text{ s})$):}
+    The viola enters in canon a fifth above the cello ($A_3 \to D_4 \to E_4 \to F_4 \to E_4 \to C_4 \to D_4$), weaving syncopated suspensions across bar lines that interlock rhythmically with the piano's upper register.
+
+    \item \textbf{Stage IV — Derived-Lyric Vocal Entrance \& Full Contrapuntal Climax (Bars 13--24, $t \in [24, 48\text{ s})$):}
+    Over the three-voice instrumental tapestry, the vocal line enters with original derived chamber lyrics set to an arching, portamento-connected melody ($A_3 \to D_4 \to F_4 \to E_4 \to D_4 \to C_4 \to A_3$), while the viola shifts into an answering counter-phrase during vocal breaths.
+\end{enumerate}
+
+\subsection{Copyright-Clean Derived Lyrics \& Syllable-Formant Trajectory}
+
+To respect copyright on commercial recordings while preserving the contemplative winter-shore, lantern, and quiet-hope atmosphere of the benchmark specimen, \texttt{v0.4} sets original derived chamber verse (\emph{``Underneath the Winter Shore''}) compiled into syllable-level phonetic-prosodic frames:
+
+\begin{quote}
+\itshape
+``Quietly the winter frost covers every stone, \\
+Underneath the frozen grass, seeds are waking slow; \\
+Carry now a gentle flame down beside the shore, \\
+Till the harbor lantern rings, brighter than before.''
+\end{quote}
+
+Each syllable $s_k$ is mapped to a deterministic tuple in the score lattice $\mathcal{S}_{\text{lyric}}$:
+\begin{equation}
+s_k = \left\langle \text{text}_k,\; \text{IPA}_k,\; t_{\text{start},k},\; t_{\text{end},k},\; f_{0,k}^{\text{start}},\; f_{0,k}^{\text{end}},\; (F_{1,k}, F_{2,k}, F_{3,k}) \right\rangle,
+\end{equation}
+enabling two interchangeable vocal execution paths inside the same deterministic clock:
+\begin{itemize}
+    \item \textbf{Path A — Local \texttt{Piper VITS} Phrase Alignment:} A dry \texttt{Piper} ONNX render of the derived stanza (\texttt{--length\_scale 1.45 --noise\_w 0.1}) is segmented at syllable energy peaks and pitch-locked via $Q16.16$ TD-PSOLA with $55\text{ ms}$ exponential \emph{portamento} glides ($f_{0,k}^{\text{start}} \to f_{0,k}^{\text{end}}$).
+    \item \textbf{Path B — Zero-Dependency Multi-Syllable Formant Synthesizer:} When offline without external ONNX weights, the built-in Rosenberg glottal source dynamically interpolates $(F_{1,k}, F_{2,k}, F_{3,k})$ vowel targets across syllables (e.g., $/i/ \to /\text{\textschwa}/ \to /o\text{\textupsilon}/ \to /\text{\textopeno}/$) with soft consonant noise bursts ($/s/, /f/, /k/, /t/$) and breath-envelope swells, replacing the static single-vowel hum of \texttt{v0.2}.
+\end{itemize}
+
+\subsection{Progressive Orchestration Timeline Matrix}
+
+\begin{table*}[htbp]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.4}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{p{1.8cm} p{2.4cm} p{3.6cm} p{3.8cm} p{2.6cm}}
+\toprule
+\textbf{Section} & \textbf{Bars / Time} & \textbf{Active Voices} & \textbf{Contrapuntal / Melodic Role} & \textbf{Acoustic Dynamics} \\
+\midrule
+\textbf{Act I: Prelude} &
+Bars 1--4 \newline ($0\text{--}8\text{ s}$) &
+Felt Piano (6-voice pool) &
+Syncopated D-minor broken-chord ostinato ($D_3$--$A_3$--$C_4$--$D_4$--$F_4$--$E_4$). &
+Intimate \emph{pp}; left-center stereo pan; soft hammer felt. \\
+\midrule
+\textbf{Act II: Ground} &
+Bars 5--8 \newline ($8\text{--}16\text{ s}$) &
+Felt Piano + Cello &
+Cello enters \emph{pizzicato} ($D_2$--$A_2$--$B\flat_2$--$G_2$), transitioning to bowed \emph{arco} pedal tones. &
+Warm \emph{mp}; cello anchored right-center ($102\text{ Hz}$ Helmholtz bloom). \\
+\midrule
+\textbf{Act III: Canon} &
+Bars 9--12 \newline ($16\text{--}24\text{ s}$) &
+Piano + Cello + Viola &
+Viola introduces imitative counter-melody ($A_3$--$D_4$--$E_4$--$F_4$--$E_4$--$C_4$--$D_4$). &
+Flowing \emph{mf}; viola panned left-mid, weaving against piano. \\
+\midrule
+\textbf{Act IV: Aria} &
+Bars 13--24 \newline ($24\text{--}48\text{ s}$) &
+Full Trio + Derived-Lyric Vocal &
+Vocal sings derived 4-line winter-shore stanza with $55\text{ ms}$ portamento; viola answers during rests. &
+Expressive \emph{mf} $\to$ \emph{pp} \emph{ritardando} settling into $D_3$ fifth. \\
+\bottomrule
+\end{tabular}
+\caption{Four-act progressive chamber orchestration timeline uniting sequential instrumental entrances with copyright-clean derived lyrics.}
+\label{tab:progressive-orchestration}
+\end{table*}

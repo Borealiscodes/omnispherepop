@@ -1,0 +1,70 @@
+\section{Soft Calculus Operators as Discrete Exterior Calculus}
+\label{app:soft-calculus}
+
+To prevent metaphor drift between Altitude A0--A1 tactile play and Altitude A7/Geometrist rigor, Soft Calculus is formally defined as a discrete exterior calculus (DEC) realized on finite cellular complexes over the $Q16.16$ lattice $\mathbb{L}_{16}$.
+
+\subsection{The Soft Derivative: Central Coboundary \& Relief Gradient}
+
+\begin{definition}[Discrete Relief 0-Cochain and Soft Derivative]
+Let $\mathcal{G} = (V, E)$ be a uniform 2D pixel lattice with spatial step $h \in \mathbb{N}_{>0}$ (where $h = 1\text{ px}$ in the $480 \times 272$ CLUT8 framebuffer), and let $H: V \to \{0, \dots, 255\} \subset \mathbb{Z}_{32}$ denote a scalar height-relief 0-cochain. The \emph{Soft Derivative} $(\nabla_h H)(x, y)$ is the central finite-difference coboundary operator:
+\begin{equation}
+(\nabla_h H)(x, y) = \left( \frac{H(x+h, y) - H(x-h, y)}{2h},\; \frac{H(x, y+h) - H(x, y-h)}{2h} \right).
+\end{equation}
+In \texttt{LanternNormalLitSurface} ($h=1$), integer luminance shading against lantern vector $\vec{L} = (dx, dy)$ is computed without division via the unnormalized dot product:
+\begin{equation}
+I_{\text{bump}}(x, y) = \operatorname{clamp}_{[0, 63]}\!\left( I_{\text{atten}}(r^2) + \left\lfloor \frac{n_x \cdot dx + n_y \cdot dy}{2^{10}} \right\rfloor \right),
+\end{equation}
+where $n_x = H(x-1, y) - H(x+1, y)$ and $n_y = H(x, y-1) - H(x, y+1)$.
+\end{definition}
+
+\begin{proposition}[Second-Order Truncation Honesty]
+Assuming $H$ samples a $C^3$-smooth underlying terrain manifold $\tilde{H}: \mathbb{R}^2 \to \mathbb{R}$ at scale $h$, Taylor expansion yields:
+\begin{equation}
+\left\| (\nabla_h H)(x, y) - \nabla \tilde{H}(x, y) \right\|_{\infty} \leq \frac{h^2}{6} \max_{|\alpha|=3} \left\| D^\alpha \tilde{H} \right\|_{\infty}.
+\end{equation}
+Exposing the step width $h$ as an interactive ``Grain Slider'' allows learners to observe visually and acoustically how coarse steps ($h \gg 1$) alias steep relief while refining $h \to 1$ converges quadratically ($O(h^2)$) toward the tangent normal.
+\end{proposition}
+
+\subsection{The Soft Integral: Temporal & Cellular Sheaf Accumulation}
+
+\begin{definition}[Temporal Riemann--Stieltjes Accumulation]
+Let $\tau_n = n \cdot \Delta t$ denote discrete ticks of \texttt{DeterministicWorldClock} ($\Delta t = 1/60\text{ s}$, $N_{\text{day}} = 21{,}600$ ticks). Given a discrete rate 1-cochain $v_n \in \mathbb{Z}_{32}$ in $Q16.16$, the \emph{Soft Integral} over tick interval $[a, b] \subset \mathbb{Z}_{\geq 0}$ is the exact symplectic sum:
+\begin{equation}
+\mathcal{I}_{[a, b]}(v) = \sum_{n=a}^{b-1} \left( v_n \otimes_{16} \Delta t_{Q16} \right), \qquad \Delta t_{Q16} = \left\lfloor \frac{65{,}536}{60} \right\rfloor = 1{,}092.
+\end{equation}
+\end{definition}
+
+\begin{definition}[Topological Sheaf Coboundary Diffusion]
+Let $\mathcal{F}$ be a cellular sheaf over the township spatial graph $G = (V, E)$ with local reputation stalks $s_v \in [-100, 100] \subset \mathbb{Z}$ and edge restriction weights $w_{uv} \in \mathbb{Z}_{32}$ (\texttt{TownshipSpatialSheaf}). A local perturbation $\delta s_{v_0}$ at node $v_0$ integrates across $k$-hop neighborhoods via the truncated coboundary diffusion operator $\delta^0$:
+\begin{equation}
+s_v^{(m+1)} = \operatorname{clamp}_{[-100, 100]}\!\left( s_v^{(m)} + \sum_{(u, v) \in E} \operatorname{trunc}_{\mathbb{Z}}\!\left( \phi\!\left( q_u^{(m)} \otimes_{16} w_{uv} \right) \right) \right), \quad m \in \{0, \dots, k-1\},
+\end{equation}
+where $q_{v_0}^{(0)} = \delta s_{v_0} \cdot 2^{16}$ and $\operatorname{trunc}_{\mathbb{Z}}(r) = \operatorname{sgn}(r)\lfloor |r| \rfloor$ acts as an integer dead-zone filter preventing infinite sub-unit gossip drift.
+\end{definition}
+
+\subsection{The Soft Limit: Fixed-Point Contraction & Relaxation}
+
+\begin{definition}[Damped Verlet Equilibrium Limit]
+In \texttt{VerletScarf}, a chain of $N$ mass nodes $\{p_i^{(t)}\}_{i=0}^{N-1} \subset \mathbb{Z}_{32}^2$ pinned at $p_0^{(t)} = p_{\text{anchor}}^{(t)}$ evolves under velocity damping $\gamma_{Q16} = 60{,}293$ ($\phi(\gamma_{Q16}) \approx 0.92000$) followed by $M = 3$ Gauss--Seidel distance-constraint projections $\Pi_{\ell}$ enforcing segment length $\ell_{Q16}$:
+\begin{equation}
+p_i^{(t+1)} = \Pi_{\ell}^{(M)}\!\left( p_i^{(t)} \oplus_{16} \left( \gamma_{Q16} \otimes_{16} \left(p_i^{(t)} \ominus_{16} p_i^{(t-1)}\right) \right) \oplus_{16} g_{Q16} \right).
+\end{equation}
+\end{definition}
+
+\begin{proposition}[Strict Contraction to Fixed-Point Rest]
+Under constant external forcing $g_{Q16}$ and stationary anchor $p_0$, since $0 < \phi(\gamma_{Q16}) < 1$ and each constraint projection $\Pi_\ell$ is non-expansive on the constraint manifold, the discrete kinetic energy $E_t = \sum_{i=1}^{N-1} \| p_i^{(t)} - p_i^{(t-1)} \|_2^2$ decays geometrically until reaching an $\epsilon_Q$-ball around static catenary equilibrium $p^*$:
+\begin{equation}
+\lim_{t \to \infty} \left\| \phi(p^{(t)}) - \phi(p^*) \right\|_2 \leq C \cdot \epsilon_Q.
+\end{equation}
+This formalizes the Soft Calculus definition of a limit (``what happens as we get closer?'') as observable convergence into a quantized rest basin rather than an uncomputable infinite sequence.
+\end{proposition}
+
+\subsection{Discrete Holonomy: Path-Dependent Loop Transport}
+
+\begin{definition}[Graph Loop Holonomy]
+Let $\gamma = (e_1, e_2, \dots, e_L)$ be a closed directed cycle on a manifold graph $G = (V, E)$ (such as flyby trajectories across Europa ice-shell regions in \texttt{Europa-Accessibility-Manifold}), and let $\mathcal{H}_{e} \in SO(2)_{Q16}$ be the discrete connection rotation associated with edge $e$. The \emph{Discrete Holonomy} $\operatorname{Hol}(\gamma)$ of loop $\gamma$ is the ordered product of edge transports:
+\begin{equation}
+\operatorname{Hol}(\gamma) = \prod_{j=1}^{L} \mathcal{H}_{e_j} \neq I \iff \kappa(\gamma) \neq 0.
+\end{equation}
+When a learner traverses $\gamma$ and returns to the starting node $v_0$ with a shifted instrument orientation ($\operatorname{Hol}(\gamma) \neq I$), the angular discrepancy directly measures the enclosed discrete Gaussian curvature $\kappa(\gamma)$ without requiring coordinate charts.
+\end{definition}

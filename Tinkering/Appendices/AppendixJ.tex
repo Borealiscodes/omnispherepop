@@ -1,0 +1,74 @@
+\section{Empirical DSP Audit (\texttt{v0.5}) \& \emph{Largo} Allpass-Diffused Chamber Specification (\texttt{v0.6})}
+\label{app:v05-audit-uplift}
+
+Empirical auditory verification of \texttt{Chamber-Waveguide-Sanctuary} (\texttt{v0.5.0}, commit \texttt{f350b49}) confirmed that adding a $120\text{ Hz}$ pre-reverb mud cut prevented sub-bass runaway and removing fake syllable babble eliminated 16-bit videogame speech artifacts. However, live playback uncovered four remaining perceptual and workflow defects: (i) rhythmic pulsing/flutter in the reverberation tail (\emph{``painful pulsing reverb''}), (ii) hurried $120\text{ BPM}$ eighth-note pacing (\emph{``quick, not calming''}), (iii) manual file-picker friction preventing automatic loading of local \texttt{Piper VITS} \texttt{.wav} renders, and (iv) low-formant pitch slides mimicking cetacean calls (\emph{``dying whale''}).
+
+\subsection{Mathematical Root-Cause Diagnosis (\texttt{v0.5} Failure Modes)}
+
+\begin{enumerate}
+    \item \textbf{Un-Diffused Parallel FDN Taps \& Post-Sum Limiter Pumping:}
+    Feeding transient piano plucks directly into four parallel delay lines ($30\text{--}65\text{ ms}$) without early series allpass diffusion produces discrete slap-back echoes that beat against the note grid. Furthermore, applying the rational soft-knee limiter $y = x / (1 + |x|)$ \emph{after} summing dry and wet signals causes dry note attacks to modulate the instantaneous gain of the reverb tail, creating audible rhythmic pumping.
+
+    \item \textbf{Activating $120\text{ BPM}$ Eighth-Note Cadence:}
+    Triggering arpeggiated notes every $0.25\text{ s}$ ($240\text{ notes/min}$) creates an urgent, motoric pulse that counteracts parasympathetic nervous-system settling (\texttt{CHARTER\_v1\_0.md}).
+
+    \item \textbf{Cetacean Spectral Profile of Slow Low-Formant Pitch Slides:}
+    Gliding continuously over $5\text{ s}$ intervals across $220\text{--}350\text{ Hz}$ inside a dark, closed-lip two-formant resonator ($F_1 = 310\text{ Hz}, F_2 = 690\text{ Hz}$ with heavy spectral tilt) matches the exact time-frequency contour of whale vocalizations.
+
+    \item \textbf{Missing Automatic Local \texttt{Piper VITS} Ingestion:}
+    Requiring manual \texttt{<input type="file">} navigation on every session prevents zero-friction pairing between offline Termux \texttt{piper} CLI synthesis and the browser chamber bus.
+\end{enumerate}
+
+\subsection{Remediation Blueprint for \texttt{v0.6} (\emph{Largo} Sanctuary Architecture)}
+
+\subsubsection{1. Two-Stage Schroeder Series Allpass Diffuser \& Pre-Reverb Limiting}
+Insert two cascaded Schroeder allpass filters ($M_1 = 247\text{ samples} \approx 5.1\text{ ms}$, $M_2 = 373\text{ samples} \approx 7.8\text{ ms}$ at $48\text{ kHz}$, coefficient $g_{\text{ap}} = 0.62$) ahead of the FDN delay lines:
+\begin{equation}
+    H_{\text{ap}, k}(z) = \frac{-g_{\text{ap}} + z^{-M_k}}{1 - g_{\text{ap}} z^{-M_k}}, \qquad k \in \{1, 2\},
+\end{equation}
+smearing transient hammer attacks into dense, velvet early reflections before FDN circulation. Apply \texttt{softLimitQ16} exclusively to the dry mix \emph{prior} to reverb send so dry attacks never pump the hall tail.
+
+\subsubsection{2. Meditative $60\text{ BPM}$ \emph{Largo} Chamber Pacing ($96\text{ s}$ Arc)}
+Halve the tempo to $60\text{ BPM}$ ($\text{barLen} = 4.0\text{ s}$, quarter-note arpeggio stride $0.5\text{ s}$, half-note cello/viola phrasing) with deliberate rests between phrases, allowing wooden soundboard harmonics to bloom and decay naturally.
+
+\subsubsection{3. Automatic \texttt{fetch('./piper-voice.wav')} Discovery}
+On initialization, probe \texttt{./piper-voice.wav} automatically via HTTP \texttt{fetch()} before falling back to offline synthesis, enabling single-command Termux \texttt{piper} CLI integration alongside manual \texttt{.wav} upload.
+
+\subsubsection{4. Stepped Glass/Alto-Flute Overtone Voice (Zero Pitch Swoops)}
+When offline without an external \texttt{Piper VITS} \texttt{.wav} file, replace slow pitch-sliding low formants with a pure, steady harmonic breath-flute/glass overtone voice ($f_0$ + soft octave/fifth partials, discrete stepped notes with $90\text{ ms}$ amplitude envelopes and zero frequency glides).
+
+\subsection{\texttt{v0.5} $\to$ \texttt{v0.6} Acoustic Remediation Matrix}
+
+\begin{table*}[htbp]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.4}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{p{2.5cm} p{3.8cm} p{4.3cm} p{3.4cm}}
+\toprule
+\textbf{Subsystem} & \textbf{\texttt{v0.5} Observed Failure} & \textbf{\texttt{v0.6} Mathematical & Systems Fix} & \textbf{Perceptual Outcome} \\
+\midrule
+\textbf{Hall Diffusion & Limiter Routing} &
+Un-diffused $30\text{--}65\text{ ms}$ taps + post-sum limiter caused rhythmic pulsing. &
+2-stage Schroeder series allpass diffuser ($5.1\text{ ms}, 7.8\text{ ms}$, $g=0.62$) + pre-reverb dry limiter. &
+Velvet, continuous wooden decay with zero pulsing or pumping. \\
+\midrule
+\textbf{Tempo & Phrase Spacing} &
+$120\text{ BPM}$ eighth notes ($0.25\text{ s}$) felt rushed and activating. &
+Slow to $60\text{ BPM}$ \emph{Largo} ($\text{barLen}=4.0\text{ s}$, $0.5\text{--}1.0\text{ s}$ strides + rests). &
+Spacious, unhurried meditative sanctuary cadence. \\
+\midrule
+\textbf{Offline Melodic Voice} &
+Slow $5\text{ s}$ glides in $310/690\text{ Hz}$ hum sounded like a dying whale. &
+Replace sliding hum with steady stepped alto-flute/glass harmonic overtones (zero pitch slides). &
+Clear, tranquil melodic phrasing with zero cetacean artifacts. \\
+\midrule
+\textbf{\texttt{Piper VITS} Ingestion} &
+Manual file-picker selection required on every reload. &
+Automatic startup \texttt{fetch('./piper-voice.wav')} + Termux \texttt{piper} CLI script. &
+Seamless zero-click loading of real local VITS voices. \\
+\bottomrule
+\end{tabular}
+\caption{Summary of \texttt{v0.5} empirical failure modes and \texttt{v0.6} \emph{Largo} allpass-diffused sanctuary upgrades.}
+\label{tab:v05-v06-uplift}
+\end{table*}

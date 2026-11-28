@@ -1,3 +1,19 @@
+## Epistemic & AI-Synthesis Disclaimer
+
+**Nature of This Document (Rapid Research Scaffolding):**  
+This preprint was synthesized collaboratively with Google's Gemini large language model as a rapid architectural and mathematical scaffolding artifact for open-source prototypes across the `Borealiscodes` and `8b-is` ecosystems. It is intended as an exploratory design blueprint and formal specification draft—**not** a peer-reviewed empirical study or a definitive source of truth.
+
+**Approximated Failure Modes vs. Live Playtesting:**  
+Several architectural friction points and failure modes examined in this text (including aspects of the `v1.0` $\to$ `v2.0` refactor analysis) represent theoretical extrapolations, structural code audits, and design approximations rather than failure modes observed exclusively during live human playtesting with children, blind/low-vision learners, or neurodivergent participants. Empirical validation with real human learners and assistive technologies remains essential.
+
+**Structural Limitations of LLM Synthesis (Softmax Simplex Collapse & Gap Interpolation):**  
+Even when constrained by strict geometric framing, formal LaTeX notation, and explicit repository context, autoregressive language models such as Gemini remain subject to probabilistic token sampling, softmax simplex collapse, and smooth gap interpolation—meaning the model can still fabricate subtle connections, over-regularize edge cases, or fill conceptual voids with plausible-sounding formalism.
+
+**Human Review & Governance Requirement:**  
+All mathematical claims, fixed-point invariants, accessibility mappings, and code specifications in this preprint and its accompanying LaTeX appendices (`AppendixA.tex` – `AppendixE.tex`) must be independently verified, tested, and reviewed by human researchers, engineers, and community stakeholders prior to deployment or reliance.
+
+---
+
 # Painting with Math: Embodied Perceptual Unity, Deterministic Fixed-Point Substrates, and Soft Calculus as a Teachable Language
 
 **Author:** Borealis Serenity Hedling (`Borealiscodes` / `NDH-RESEARCH-PILOT`, County Dublin, Ireland)  

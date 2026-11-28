@@ -1,3 +1,44 @@
+> **🔬 Research Fork Notice (`Borealiscodes/omnispherepop`)**  
+> **Intention:** *Exploring how to make Soft Calculus accessible through tactile play while using the 8b-is deterministic weight-programming and verification engine as a backend safety architecture.*  
+> **Upstream Canonical Repository:** [`codeberg.org/8b-is/omnispherepop`](https://codeberg.org) · [`://github.com`](https://://github.com)
+
+---
+
+## 🌿📐 Fork Research Architecture: Soft Calculus × `ospop` Safety Backend
+
+This research fork investigates **epistemically honest mathematical pedagogy**: how learners can develop genuine intuition for continuous rates of change, accumulation, limits, and holonomy without academic gatekeeping—while backing every play surface with strict, deterministic mathematical invariants.
+
+### 1. Core Architectural Synthesis
+* **Frontend Play Layer (Altitude `A0–A1` — NDH-External):** Trauma-informed, non-punitive tactile exploration governed by the [*Serenity-Spectral-Pedagogy Charter*](https://github.com). Learners feel slope, accumulation, and convergence directly through visual height-map relief, damped cloth physics, and $\le 780\text{ Hz}$ low-pass procedural acoustics before encountering formal symbols.
+* **Deterministic Discrete Substrate (Altitude `A7`):** Zero-float `Q16.16` fixed-point kinematics (`ndh-pocket-world`) expose discretization granularity ($h = \Delta x$) honestly rather than hiding floating-point drift behind smooth visual approximations.
+* **Backend Safety & Tutor Verification (`ospop` Engine):** Uses `omnispherepop` as a verifiable guardrail layer so offline micro-models (e.g., `Qwen2.5-0.5B`) remain grounded, non-sycophantic, and bound to empirical player discovery:
+  * **16-Bit Clue Bitmask Quarantine (`UNESTABLISHED` Guards):** Prevents local tutor models from spoiling or interpolating mathematical concepts the learner has not yet physically tested.
+  * **Evidence-First Directional Surgery (`ospop dwm` / DWMIP):** Applies rank-one projection ($W' = W - \alpha \hat{d}(\hat{d}^\top W)$) with fail-closed gates (`--strict-gate`) to suppress sycophantic shortcuts.
+  * **Stackable 1.58-Bit Pedagogy Patches (`.ospop.safetensors`):** Isolates auditable, low-rank ternary skill deltas that compose orthogonally without interfering with base reasoning.
+  * **Cryptographic Replay Provenance:** Every play session produces a deterministic input tape and SHA-256 manifest for exact pedagogical diagnostics.
+
+### 2. Altitude Crosswalk (`A0` $\leftrightarrow$ `A7` $\leftrightarrow$ `Geometrist`)
+
+| Soft Calculus Concept | Play Mechanic (`A0–A1`) | Deterministic Engine (`A7`) | Formal Limit (`Geometrist`) |
+| :--- | :--- | :--- | :--- |
+| **Soft Derivative** (*"How does this slope feel?"*) | Lantern light & Manifold Goat walking textured bricks/hills; steeper slopes glow warmer and shift pitch | Central finite-difference gradient $\nabla_h H$ in `Q16.16` integer dot products | Exterior derivative $d\tilde{H} \in \Omega^1(\mathcal{M})$ with $O(h^2)$ truncation bound |
+| **Soft Integral** (*"Gathering everything gently"*) | Tide basin gauge filling drop-by-drop; local kindness rippling across village stalls | Symplectic tick summation $\sum v_n \otimes_{16} \Delta t_{Q16}$ & $k$-hop sheaf diffusion ($\delta^0$) | Riemann–Stieltjes integral $\int_a^b v(t)\,dt$ & cellular sheaf coboundary |
+| **Soft Limit** (*"What happens as we get closer?"*) | Wind-settling scarf swaying smoothly to rest at the collar without snapping | Damped fixed-point Verlet relaxation ($\gamma_{Q16} = 60293/65536$) | Banach contraction mapping converging to static equilibrium $p^*$ |
+| **Holonomy** (*"Meadows remembering paths"*) | Revisiting an ice cave loop and seeing the magnetometer needle shift orientation | Ordered product of `Q16.16` edge rotations $\prod \mathcal{H}_{e_j}$ around graph cycles | Parallel transport holonomy $\oint_\gamma \mathcal{H}(\mathbf{z})\,d\gamma$ measuring curvature $\kappa$ |
+
+### 3. Research Preprint & Formal Appendices (`Tinkering/`)
+
+All active theoretical synthesis and compiled LaTeX specifications for this fork live in [`Tinkering/`](./Tinkering):
+
+* 📄 **[`Tinkering/Soft_Calculus_Unified_Preprint.md`](./Tinkering/Soft_Calculus_Unified_Preprint.md)** — Full architectural preprint uniting Soft Calculus, `ndh-pocket-world`, trauma-informed sensory design, and `omnispherepop` safety verification.
+* 📐 **[`Tinkering/Appendices/AppendixA.tex`](./Tinkering/Appendices/AppendixA.tex)** — *The `Q16.16` Fixed-Point Algebraic Substrate* (lattice definitions, 64-bit overflow-guarded arithmetic, and bit-exact cross-architecture determinism).
+* 📐 **[`Tinkering/Appendices/AppendixB.tex`](./Tinkering/Appendices/AppendixB.tex)** — *Soft Calculus Operators as Discrete Exterior Calculus* (central coboundary gradients, $O(h^2)$ truncation honesty, sheaf diffusion, damped Verlet contraction, and graph loop holonomy).
+* 📐 **[`Tinkering/Appendices/AppendixC.tex`](./Tinkering/Appendices/AppendixC.tex)** — *Epistemic Quarantine & `omnispherepop` Verification* (16-bit clue bitmask lattice, `UNESTABLISHED` Spherepop seam guards, rank-one DWMIP surgery, base-5 trit packing, and SHA-256 replay bounds).
+* 📐 **[`Tinkering/Appendices/AppendixD.tex`](./Tinkering/Appendices/AppendixD.tex)** — *The Master Altitude Crosswalk Matrix (`A0` $\leftrightarrow$ `A7` $\leftrightarrow$ `Geometrist`)* (full stratification table and NDH-External non-activation guarantee).
+
+---
+
+
 <p align="center">
   <img src="assets/logo.svg" alt="Omnispherepop logo" width="88" height="88" />
 </p>

@@ -1,0 +1,31 @@
+\appendix
+\section{The $Q16.16$ Fixed-Point Algebraic Substrate}
+\label{app:q16}
+
+To eliminate IEEE-754 floating-point divergence across heterogeneous edge architectures (ARM64, x86\_64, and browser engines) while preserving sub-pixel kinematic continuity, all continuous quantities in the Deterministic Pocket World are embedded into a signed 32-bit fixed-point lattice.
+
+\begin{definition}[$Q16.16$ Fixed-Point Lattice]
+Let $\mathbb{Z}_{32} = [-2^{31}, 2^{31}-1] \cap \mathbb{Z}$ denote the set of signed 32-bit two's-complement integers. The $Q16.16$ fixed-point lattice $\mathbb{L}_{16} \subset \mathbb{Q}$ is defined by the bijective scaling isomorphism $\phi: \mathbb{Z}_{32} \to \mathbb{L}_{16}$:
+\begin{equation}
+\phi(x) = x \cdot 2^{-16} = \frac{x}{65{,}536}, \qquad x \in \mathbb{Z}_{32}.
+\end{equation}
+The representable real interval is $[-32{,}768,\; 32{,}768 - 2^{-16}]$ with uniform quantum resolution $\epsilon_{Q} = 2^{-16} \approx 1.5258789 \times 10^{-5}$.
+\end{definition}
+
+\begin{definition}[Overflow-Guarded Arithmetic Primitives]
+Let $\operatorname{trunc}_{32}: \mathbb{Z} \to \mathbb{Z}_{32}$ denote two's-complement wrap-around truncation (implemented in ECMAScript via bitwise \texttt{| 0}) and $\operatorname{clamp}_{[a,b]}(x) = \min(\max(x, a), b)$. For operands $x, y \in \mathbb{Z}_{32}$ representing $\phi(x), \phi(y) \in \mathbb{L}_{16}$, the elementary ring-like operations lifted through 64-bit exact integer intermediates ($\mathbb{Z}_{64}$ / \texttt{BigInt}) are defined as:
+\begin{align}
+x \oplus_{16} y &= \operatorname{trunc}_{32}(x + y), \\
+x \ominus_{16} y &= \operatorname{trunc}_{32}(x - y), \\
+x \otimes_{16} y &= \operatorname{trunc}_{32}\!\left( \left\lfloor \frac{x \cdot_{\mathbb{Z}_{64}} y}{2^{16}} \right\rfloor \right), \\
+x \oslash_{16} y &= \operatorname{trunc}_{32}\!\left( \operatorname{sgn}(x \cdot y) \left\lfloor \frac{|x| \cdot_{\mathbb{Z}_{64}} 2^{16}}{|y|} \right\rfloor \right), \quad y \neq 0.
+\end{align}
+\end{definition}
+
+\begin{proposition}[Bit-Exact Cross-Architecture Determinism]
+Because $(\mathbb{Z}_{32}, \oplus_{16}, \ominus_{16}, \otimes_{16}, \oslash_{16})$ relies exclusively on exact integer addition, arithmetic bit-shifts, and Euclidean integer division over $\mathbb{Z}_{64}$ without rounding-mode state flags (such as \texttt{FE\_TONEAREST} or \texttt{FE\_TOWARDZERO}), any finite composition of state transitions $S_{t+1} = \mathcal{T}(S_t, u_t)$ produces identical bit representations across all compliant hardware targets.
+\end{proposition}
+
+\begin{remark}[Pedagogical Honesty of Finite Granularity]
+Unlike floating-point engines that conceal discretization behind implicit hardware rounding, $\mathbb{L}_{16}$ exposes the step quantum $\epsilon_Q = 2^{-16}$ as an explicit architectural invariant. In Soft Calculus play surfaces, learners directly observe how finite step sizes $h = k \cdot \epsilon_Q$ govern numerical approximation, establishing an honest bridge between discrete tactile play and continuous limits.
+\end{remark}

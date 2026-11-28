@@ -1,0 +1,81 @@
+\section{Empirical DSP Audit (\texttt{v0.2}) \& Polyphonic Chamber Uplift Specification (\texttt{v0.3})}
+\label{app:v02-audit-uplift}
+
+Empirical auditory verification of the \texttt{v0.2} prototype (\texttt{Chamber-Waveguide-Sanctuary} at $f_s = 44{,}100\text{ Hz}$) confirmed that replacing sawtooth glottal spikes with Rosenberg pulses and scaling TD-PSOLA grain windows eliminated the high-frequency vocal screaming observed in \texttt{v0.1}. However, live listening identified three second-order failure modes: (i) a subtle, fatiguing feedback whine/hiss during bowed sustain, (ii) a flat, expressionless three-tone vocal contour, and (iii) simplistic monophonic depth lacking overlapping contrapuntal harmonic bloom.
+
+\subsection{Mathematical Root-Cause Diagnosis (\texttt{v0.2} Failure Modes)}
+
+\begin{enumerate}
+    \item \textbf{Direct-Form I Biquad Zero-Input Limit Cycles \& Unfiltered Bow Noise:}
+    For low-frequency wooden body modes (e.g., cello Helmholtz resonance $f_0 = 102\text{ Hz}$ at $f_s = 44{,}100\text{ Hz}$, normalized frequency $w_0 = 2\pi f_0 / f_s \approx 0.01453\text{ rad}$), a quality factor $Q = 4.5$ places the complex conjugate poles at radius
+    \begin{equation}
+        r \approx 1 - \frac{w_0}{2Q} \approx 0.99839.
+    \end{equation}
+    In Direct-Form I $Q16.16$ arithmetic, truncating $a_1 y[n-1] + a_2 y[n-2]$ per sample injects quantization rounding noise into a feedback loop with $99.84\%$ gain retention, inducing persistent low-level limit-cycle ringing (Chamberlin, 1985). Simultaneously, injecting unfiltered white LCG noise into parallel high-$Q$ bandpass resonators excites upper-band ringing.
+
+    \item \textbf{Monophonic Buffer Overwriting (Voice Stealing):}
+    Allocating a single delay-line triplet for \texttt{FeltPianoVoice} overwrites the active circular buffer on every new \texttt{pluck()} call. This prematurely truncates note decay, preventing consecutive arpeggiated notes from ringing simultaneously or beating against upper contrapuntal voices.
+
+    \item \textbf{Static Single-Vowel Contour \& Step-Pitch Discontinuity:}
+    Synthesizing a single static vowel carrier without consonant transients, formant transitions, or continuous pitch glides (\emph{portamento}) flattens the TD-PSOLA output into a rigid three-step tone sequence.
+\end{enumerate}
+
+\subsection{Recommended \texttt{v0.3} Mathematical & Contrapuntal Uplifts}
+
+\subsubsection{1. Limit-Cycle-Free Chamberlin State-Variable Filter (SVF)}
+Replace Direct-Form I biquads with a two-integrator Chamberlin State-Variable Filter (SVF) operating in $Q24.8$ internal accumulator precision ($\Delta_{\text{svf}} = 2^{-8}$) with tuning coefficient $f = 2\sin(\pi f_c / f_s)$ and damping $q = 1/Q$:
+\begin{align}
+    y_{\text{hp}}[n] &= x[n] - y_{\text{lp}}[n-1] - q \cdot y_{\text{bp}}[n-1], \\
+    y_{\text{bp}}[n] &= y_{\text{bp}}[n-1] + f \cdot y_{\text{hp}}[n], \\
+    y_{\text{lp}}[n] &= y_{\text{lp}}[n-1] + f \cdot y_{\text{bp}}[n].
+\end{align}
+Because integrator states decay monotonically toward zero without pole-product truncation near $r \to 1$, zero-input limit-cycle whine is eliminated. Bow-hair rosin noise is additionally low-pass filtered below $1{,}100\text{ Hz}$ and gated strictly to bow-velocity onset transients.
+
+\subsubsection{2. Polyphonic Voice Pools \& Complex Overlapping Contrapuntal Melodies}
+To capture the interwoven, contrapuntal chamber texture of Agnes Obel's Berlin arrangement, upgrade single-voice generators into polyphonic round-robin voice pools driven by a multi-track tick sequencer:
+\begin{itemize}
+    \item \textbf{6-Voice Polyphonic Felt Piano Pool ($\{P_m\}_{m=0}^{5}$):} Round-robin voice allocation allows overlapping D-minor arpeggios ($D_3$--$A_3$--$C_4$--$D_4$--$F_4$--$E_4$) to sustain across bar lines, generating natural acoustic beating across detuned unison strings.
+    \item \textbf{Dual Interlocking Bowed Voices (Cello + Viola Counter-Melodies):} Pair a low cello ostinato ($D_2$--$A_2$--$B\flat_2$--$G_2$) with an independent, overlapping viola cantabile counter-melody ($A_3$--$D_4$--$C_4$--$B\flat_3$--$A_3$) phased half a bar behind the vocal line (canon/imitative counterpoint).
+\end{itemize}
+
+\subsubsection{3. Continuous Portamento & Real \texttt{Piper VITS} Ingestion}
+Replace instantaneous pitch jumps in TD-PSOLA with an exponential one-pole pitch glide ($f_0[n] = (1 - \lambda_p)f_0[n-1] + \lambda_p f_{\text{target}}[n]$, glide time $\tau_p \approx 55\text{ ms}$) and add a local PCM \texttt{.wav} loader so real spoken \texttt{Piper VITS} phrases supply authentic consonant attacks and diphthong formant trajectories.
+
+\subsubsection{4. Decorrelated Stereo Chamber Stage ($L/R$ Hadamard FDN)}
+Expand the output bus to two-channel stereo ($L, R$) with constant-power stage panning (piano slightly left, viola left-center, cello right-center, vocal center) and orthogonal Hadamard tap readouts ($L_{\text{wet}} = h_0 + h_2$, $R_{\text{wet}} = h_1 + h_3$) for spacious wooden hall immersion.
+
+\subsection{\texttt{v0.2} $\to$ \texttt{v0.3} Architectural Uplift Matrix}
+
+\begin{table*}[htbp]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.4}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{p{2.5cm} p{3.8cm} p{4.3cm} p{3.4cm}}
+\toprule
+\textbf{Subsystem} & \textbf{\texttt{v0.2} Observed Defect} & \textbf{\texttt{v0.3} Mathematical Uplift} & \textbf{Perceptual Outcome} \\
+\midrule
+\textbf{Resonator Filter Topology} &
+Direct-Form I $Q16.16$ biquads exhibit pole-quantization limit cycles and white-noise hiss. &
+Chamberlin State-Variable Filters (SVF) with $Q24.8$ integrators + $\leq 1.1\text{ kHz}$ transient-gated bow noise. &
+Silent noise floor; warm wooden resonance without metallic whine. \\
+\midrule
+\textbf{Harmonic & Melodic Texture} &
+Single monophonic piano buffer cuts off sustain; sparse isolated notes. &
+6-voice polyphonic felt piano pool + overlapping cello ostinato and imitative viola counter-melody. &
+Rich, interwoven contrapuntal bloom across bar lines. \\
+\midrule
+\textbf{Vocal Contour & Phonetics} &
+Static single-vowel carrier with rigid 3-step pitch jumps. &
+Exponential $55\text{ ms}$ \emph{portamento} glides + local \texttt{Piper VITS} \texttt{.wav} consonant/diphthong ingestion. &
+Expressive, connected lyrical phrasing instead of flat tones. \\
+\midrule
+\textbf{Spatial Field} &
+1-channel mono summing collapses all instruments to a point source. &
+2-channel stereo stage panning + decorrelated Hadamard FDN taps ($L/R$). &
+Natural concert-hall width separating piano, strings, and voice. \\
+\bottomrule
+\end{tabular}
+\caption{Summary of \texttt{v0.2} empirical failure modes and corresponding \texttt{v0.3} mathematical and contrapuntal uplifts.}
+\label{tab:v02-v03-uplift}
+\end{table*}

@@ -1,0 +1,84 @@
+\section{Chamber Vocal \& Embodied Instrumental Synthesis (\texttt{Piper VITS} + $Q16.16$ DSP)}
+\label{app:chamber-vocal}
+
+Capturing the sparse, intimate acoustic architecture of chamber performances such as Agnes Obel's live Berlin session of \emph{``The Curse''} (piano, cello, viola, and close-mic vocal delivery) within a zero-dependency, offline edge runtime (\texttt{NonDual-Audio-Preprint-Studio}) requires bridging spoken neural TTS (\texttt{Piper VITS}) with deterministic $Q16.16$ physical-modeling string and chamber acoustics.
+
+\subsection{The Core Technical Gap: Spoken VITS vs.\ Chamber Singing}
+
+Standard \texttt{Piper} (\texttt{en\_GB-alan-medium} / VITS) models map Unicode phoneme sequences to mel-spectrograms using a stochastic duration predictor and an implicit pitch contour trained on read prose. Out of the box, spoken VITS lacks:
+\begin{enumerate}
+    \item \textbf{Sustained Vowel Duration Control:} Singing requires holding voiced nuclei ($400\text{--}1{,}800\text{ ms}$) across bar lines without consonant smearing.
+    \item \textbf{Deterministic Fundamental Frequency ($F_0$) Locking:} Musical intervals require exact pitch targets $f_0(t)$ rather than prose declination curves.
+    \item \textbf{Intimate Room Impulse & Bow-Transient Coupling:} Without early reflections and sympathetic string resonance, dry TTS sounds detached from procedural instruments.
+\end{enumerate}
+
+\subsection{Required Four-Stage Synthesis Pipeline}
+
+To synthesize expressive chamber vocals and embodied strings deterministically on ARM64 edge hardware, four explicit modules are required:
+
+\subsubsection{1. Phonetic-Prosodic Score Alignment (\texttt{phonetic-guard.js} Extension)}
+Extend the Unicode phonetic lock (\texttt{src/phonetic-guard.js}) into a time-aligned musical score lattice $\mathcal{S} = \{(p_k, f_k, d_k, \alpha_k)\}_{k=1}^{N}$, where:
+\begin{itemize}
+    \item $p_k$ is the IPA phoneme token (separating attack consonants from sustained vowel nuclei);
+    \item $f_k \in \mathbb{Z}_{32}$ is the target fundamental frequency in $Q16.16$ Hz (e.g., D-minor / Aeolian chamber voicing);
+    \item $d_k \in \mathbb{N}_{>0}$ is the deterministic duration in $60\text{ Hz}$ ticks ($\Delta t = 1/60\text{ s}$), overriding VITS's stochastic duration predictor;
+    \item $\alpha_k \in$ is the breath/intimacy gain envelope.
+\end{itemize}
+
+\subsubsection{2. Continuous $F_0$ Pitch-Contour Conditioning & Formant Preservation}
+Because standard \texttt{Piper} ONNX checkpoints expose \texttt{noise\_scale}, \texttt{length\_scale}, and \texttt{noise\_w} rather than direct per-frame $F_0$ injection, singing synthesis requires a two-step deterministic vocoder pass:
+\begin{equation}
+y_{\text{vocal}}[n] = \mathcal{V}_{\text{PSOLA/WORLD}}\!\left( x_{\text{piper}}[n],\; f_0^{\text{target}}[n] + \Delta f_{\text{vibrato}}[n],\; \tau_{\text{stretch}}[n] \right),
+\end{equation}
+where:
+\begin{itemize}
+    \item $x_{\text{piper}}[n]$ is rendered dry from \texttt{Piper VITS} with minimal pitch variance (\texttt{noise\_w = 0.1}) to produce clean, uninflected vowel formants;
+    \item $\mathcal{V}_{\text{PSOLA}}$ applies pitch-synchronous overlap-add (PSOLA) or spectral-envelope-preserving phase vocoding in $Q16.16$ to lock $F_0$ to the exact melody while preserving vocal tract formants (preventing ``chipmunk'' spectral distortion);
+    \item $\Delta f_{\text{vibrato}}[n] = A_v \sin_{Q16}(2\pi f_v n \Delta t)$ introduces subtle, delayed vibrato ($f_v \approx 4.8\text{ Hz}$) only on sustained notes exceeding $350\text{ ms}$.
+\end{itemize}
+
+\subsubsection{3. Embodied Chamber Trio (\texttt{Q16.16} Karplus--Strong Cello, Viola \& Felt Piano)}
+To mirror the sparse piano-cello-viola interplay without external `.wav` samples, three deterministic $Q16.16$ physical-modeling voices execute in Ledger 2:
+\begin{itemize}
+    \item \textbf{Bowed Cello \& Viola (Continuous-Excitation Waveguide):} Replaces plucked Karplus--Strong impulse excitation with a stick-slip bow friction table $F_{\text{bow}}(\Delta v)$ feeding a $Q16.16$ fractional delay line of length $L = \lfloor f_s / f_0 \rfloor$, producing warm, rosined sustain and slow portamento glides.
+    \item \textbf{Felt Upright Piano (Damped Dual-String Karplus--Strong):} Couples two slightly detuned delay lines ($\Delta f = \pm 0.35\text{ Hz}$) through a one-pole low-pass hammer-felt filter ($H_{\text{felt}}(z) = \frac{1 - b}{1 - b z^{-1}}$), yielding intimate, muted wooden transients.
+\end{itemize}
+
+\subsubsection{4. Acoustic Unity Bus: Intimate Hall Impulse \& Low-Pass Sanctuary Ceiling}
+Rather than isolating vocal TTS from instrumental synthesis, all four stems sum into a shared $Q16.16$ Schroeder/Moorer early-reflection reverb network modeled on an intimate wooden concert hall (such as Heimathafen Neuk\"olln, $RT_{60} \approx 1.15\text{ s}$, pre-delay $18\text{ ms}$), followed by the repository's sensory-safe low-pass ceiling ($f_c \leq 680\text{--}780\text{ Hz}$ optional sanctuary mode, or full warm acoustic passband in concert mode).
+
+\subsection{Component & Epistemic Feasibility Matrix}
+
+\begin{table*}[htbp]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.4}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{p{2.6cm} p{3.8cm} p{4.2cm} p{3.6cm}}
+\toprule
+\textbf{Chamber Element} & \textbf{Berlin Session Acoustic Trait} & \textbf{Deterministic Edge Implementation} & \textbf{Epistemic / Technical Constraint} \\
+\midrule
+\textbf{Intimate Close-Mic Vocal} &
+Breathy, unhurried phrasing with precise modal intonation and warm chest resonance. &
+Dry \texttt{Piper VITS} phoneme render + $Q16.16$ PSOLA $F_0$ pitch-contour locking and vowel-nucleus time-stretching. &
+Standard Piper models lack singing training data; requires PSOLA/WORLD post-vocoding or a singing-fine-tuned VITS checkpoint (e.g., DiffSinger / VISinger). \\
+\midrule
+\textbf{Cello \& Viola Ostinato} &
+Deep, woody pizzicato and sustained arco harmonies anchoring the harmonic progression. &
+$Q16.16$ bowed/plucked digital waveguides with body-resonance biquad filters ($180\text{ Hz}$ \& $420\text{ Hz}$ wood formants). &
+Realistic bow-change transients require careful stick-slip friction tuning to avoid metallic buzz. \\
+\midrule
+\textbf{Felt Chamber Piano} &
+Sparse, melancholic arpeggios with soft hammer attack and natural room decay. &
+Dual-detuned $Q16.16$ delay lines + one-pole felt low-pass hammer excitation + pedal sustain release. &
+Deterministic integer decay shifts must preserve $24$-bit dynamic headroom to prevent quantization noise tails. \\
+\midrule
+\textbf{Shared Room & Gesture Coupling} &
+Performers breathe and phrase together in a single physical acoustic space. &
+Unified $Q16.16$ clock driving shared early-reflection reverb bus + tactile/keyboard phrasing triggers. &
+Emotional nuance relies on human-authored micro-timing curves (\texttt{rubato} offsets in ticks) rather than rigid metronomic quantization. \\
+\bottomrule
+\end{tabular}
+\caption{Architectural requirements and honest technical boundaries for synthesizing intimate chamber vocal and instrumental performance on offline ARM64 hardware.}
+\label{tab:chamber-vocal}
+\end{table*}

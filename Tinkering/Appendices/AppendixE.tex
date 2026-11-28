@@ -1,0 +1,66 @@
+\section{Architectural Uplift \& Refactor Log (\texttt{v1.0} $\to$ \texttt{v2.0})}
+\label{app:refactor-uplift}
+
+During empirical accessibility auditing of the initial \texttt{v1.0} micro-sandbox against the \emph{RNIB / Roundhouse Sensory-Darkness} parity standard (\texttt{Zen-Parable-Embodied-Voice-Edition}), the \emph{Brush \& Tide} specification (\texttt{Triangle-Mutiny}), and \emph{Cosmic Ballet Traversal}, four structural bottlenecks were identified and resolved in the \texttt{v2.0} refactor.
+
+\subsection{Resolved Technical & Accessibility Bottlenecks}
+
+\begin{enumerate}
+    \item \textbf{Viewport Compression vs.\ Integer Kernel Scaling:}
+    In \texttt{v1.0}, clamping the presentation container to \texttt{max-width: 720px} induced visual crowding for low-vision learners and cramped touch gestures. In \texttt{v2.0}, the outer viewport expands to a full-bleed responsive sanctuary (\texttt{100vw} $\times$ \texttt{100dvh} with native Fullscreen API support and $\geq 48\text{ px}$ interactive hit targets) while decoupling the underlying simulation grid at fixed $480 \times 272$ resolution via nearest-neighbor pixel scaling (\texttt{image-rendering: pixelated}). This preserves bit-exact $Q16.16$ determinism while maximizing visual contrast.
+
+    \item \textbf{Pointer-Only Coupling vs.\ Multi-Modal Keyboard \& Brush Parity:}
+    Relying exclusively on pointer drag events (\texttt{pointerdown}/\texttt{pointermove}) excluded blind and keyboard-only users from exploring the height-map relief. The \texttt{v2.0} input router unifies pointer/stylus ink-brush strokes, \texttt{WASD}/\texttt{Arrow} navigation (with \texttt{Shift}-modified $1\text{ px}$ micro-stepping), discrete Grain Zoom hotkeys (\texttt{1}--\texttt{5}), and \texttt{Space}-triggered Verlet scarf impulses into a single deterministic command queue.
+
+    \item \textbf{Screen-Reader Coordinate Spam vs.\ Throttled Qualitative Transitions:}
+    Emitting live updates on every pointer frame floods assistive technologies with high-frequency $(x, y)$ coordinate telemetry, severing perception from meaning. In \texttt{v2.0}, the \texttt{aria-live="polite"} narrator suppresses raw coordinate updates and announces only \emph{qualitative topological state transitions} (e.g., \emph{flat stone} $\to$ \emph{gentle slope} $\to$ \emph{steep mortar ridge}) subject to a debounce window $\Delta t_{\text{aria}} \geq 650\text{ ms}$.
+
+    \item \textbf{Monophonic Sine Pitch vs.\ Nuanced Multi-Timbral Ledger 2 DSP:}
+    A single continuous sine oscillator (\texttt{v1.0}) provided insufficient spectral differentiation between spatial slope magnitude and discrete step boundaries ($h = \Delta x$). The \texttt{v2.0} audio engine (\texttt{sanctuary-audio.js}) enforces strict Ledger 1 / Ledger 2 separation and layers three bounded WebAudio voices beneath a global second-order Butterworth low-pass filter ($f_c \leq 780\text{ Hz}$):
+    \begin{itemize}
+        \item \textbf{Continuous Breath Drone (\emph{Shakuhachi} Pad):} Low-amplitude resting harmonic bed ($196.0\text{ Hz}$) establishing emotional regulation (\emph{Śānta}).
+        \item \textbf{Slope-Quantized Pentatonic Plucks (\emph{Gayageum} / Chimes):} Maps local gradient magnitude $\|\nabla_h H\|$ onto discrete C-major pentatonic intervals $\{261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99\}\text{ Hz}$.
+        \item \textbf{Discrete Step-Boundary Membrane Pulse (\emph{Buk} Drum):} Emits a damped low-frequency exponential pitch-drop impulse ($110\text{ Hz} \to 52\text{ Hz}$ over $90\text{ ms}$) whenever the lantern crosses a quantized Grain Zoom grid line ($x \equiv 0 \pmod h$ or $y \equiv 0 \pmod h$), making numerical discretization directly audible.
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Version-to-Version Architectural Comparison Matrix}
+
+\begin{table*}[htbp]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.4}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{p{2.6cm} p{4.2cm} p{4.6cm} p{2.8cm}}
+\toprule
+\textbf{Subsystem} & \textbf{\texttt{v1.0} Micro-Sandbox Baseline} & \textbf{\texttt{v2.0} Perceptual-Unity Refactor} & \textbf{Invariant Preserved} \\
+\midrule
+\textbf{Viewport \& Layout} &
+Boxed \texttt{720px} centered card; small touch targets; no Fullscreen API. &
+Full-bleed \texttt{100dvh} responsive stage, native Fullscreen toggle, $\geq 48\text{ px}$ high-contrast controls. &
+Fixed $480 \times 272$ CLUT8 integer framebuffer ($130{,}560\text{ B}$). \\
+\midrule
+\textbf{Input Architecture} &
+Pointer-drag only (\texttt{pointermove}); inaccessible to blind/keyboard users. &
+Unified pointer/brush strokes + \texttt{WASD}/Arrows + \texttt{Shift} $1\text{ px}$ micro-step + \texttt{1}--\texttt{5} Grain keys + \texttt{Space} scarf tug. &
+Bit-exact 16-bit \texttt{ReplayTape} input logging. \\
+\midrule
+\textbf{Assistive Narration} &
+Visual-only readout updates; no \texttt{aria-live} state filtering. &
+Debounced (\texttt{$\geq 650\text{ ms}$}) \texttt{aria-live} poetic transition cues eliminating $(x, y)$ coordinate spam. &
+Zero-latency Ledger 1 simulation ticks ($60\text{ Hz}$). \\
+\midrule
+\textbf{Acoustic Telemetry} &
+Single continuous sine oscillator linearly swept by gradient norm. &
+3-layer Ledger 2 WebAudio DSP (\emph{Shakuhachi} pad + C-pentatonic chimes + \emph{Buk} step-crossing pulse). &
+Strict low-pass ceiling $f_c \leq 780\text{ Hz}$; mute-by-default. \\
+\midrule
+\textbf{Soft Calculus Scope} &
+Static height-map gradient (\emph{Soft Derivative}) and Grain Zoom slider only. &
+Adds 14-segment damped Verlet ribbon scarf (\emph{Soft Limit}) and calligraphic brush-trail integration (\emph{Soft Integral}). &
+Zero-float $Q16.16$ fixed-point arithmetic ($\epsilon_Q = 2^{-16}$). \\
+\bottomrule
+\end{tabular}
+\caption{Summary of technical uplifts from \texttt{v1.0} to \texttt{v2.0} ensuring blind/low-vision parity without compromising $Q16.16$ determinism.}
+\label{tab:v1-v2-uplift}
+\end{table*}
